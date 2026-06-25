@@ -1,0 +1,29 @@
+{
+  "name": "ai-feasibility-job-digest",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Scrapes a job listing site, judges whether an AI agent could autonomously complete each job via the Gemini API, and emails a digest of the feasible ones",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "dry-run": "tsx src/scripts/dryRun.ts",
+    "setup:session": "tsx src/scripts/setupCrowdworksSession.ts",
+    "setup:gmail": "tsx src/scripts/setupGmailOauth.ts",
+    "lint": "eslint . --ext .ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "google-auth-library": "^9.15.0",
+    "googleapis": "^144.0.0",
+    "playwright": "^1.49.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "@typescript-eslint/eslint-plugin": "^8.16.0",
+    "@typescript-eslint/parser": "^8.16.0",
+    "eslint": "^9.15.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
