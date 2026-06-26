@@ -7,6 +7,17 @@ export interface JudgedJob {
   verdict: FeasibilityVerdict;
 }
 
+export function formatApproach(approach: string): string {
+  if (!approach) {
+    return "   進め方: (なし)";
+  }
+  const steps = approach
+    .split("\n")
+    .map((step) => step.trim())
+    .filter((step) => step.length > 0);
+  return ["   進め方:", ...steps.map((step) => `     ${step}`)].join("\n");
+}
+
 function buildDigestBody(feasibleJobs: JudgedJob[]): string {
   if (feasibleJobs.length === 0) {
     return "本日は「あなたにおすすめ」一覧の中で、AIが実行可能と判定された求人はありませんでした。";
@@ -18,6 +29,7 @@ function buildDigestBody(feasibleJobs: JudgedJob[]): string {
       `   URL: ${job.url}`,
       `   報酬: ${job.rewardText} / 締切: ${job.deadlineText}`,
       `   判定理由: ${verdict.reason}`,
+      formatApproach(verdict.approach),
     ].join("\n");
   });
 

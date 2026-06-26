@@ -13,4 +13,5 @@ export type Verdict = "yes" | "no" | "maybe";
 export interface FeasibilityVerdict {
   verdict: Verdict;
   reason: string;
+  approach: string;
 }

@@ -3,6 +3,7 @@ import { Logger } from "../config/logger.js";
 import { loadContext, isSessionValid, SessionExpiredError } from "../auth/crowdworksSession.js";
 import { scrapeRecommendedJobs } from "../scraper/crowdworksScraper.js";
 import { ensureGeminiAvailable, judgeJobs } from "../judge/feasibilityJudge.js";
+import { formatApproach } from "../mailer/gmailSender.js";
 
 async function main(): Promise<void> {
   const settings = loadSettings();
@@ -36,7 +37,9 @@ async function main(): Promise<void> {
     for (const { job, verdict } of judged) {
       console.log(`[${verdict.verdict}] ${job.title}`);
       console.log(`  URL: ${job.url}`);
-      console.log(`  理由: ${verdict.reason}\n`);
+      console.log(`  理由: ${verdict.reason}`);
+      console.log(formatApproach(verdict.approach).replace(/^   /, "  "));
+      console.log("");
     }
 
     const feasible = judged.filter((j) => j.verdict.verdict === "yes");
@@ -45,7 +48,15 @@ async function main(): Promise<void> {
       console.log("本日は該当求人なし。");
     } else {
       feasible.forEach(({ job, verdict }, i) => {
-        console.log(`${i + 1}. ${job.title}\n   URL: ${job.url}\n   理由: ${verdict.reason}\n`);
+        console.log(
+          [
+            `${i + 1}. ${job.title}`,
+            `   URL: ${job.url}`,
+            `   理由: ${verdict.reason}`,
+            formatApproach(verdict.approach),
+            "",
+          ].join("\n"),
+        );
       });
     }
   } finally {

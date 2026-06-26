@@ -1,4 +1,5 @@
 import "dotenv/config";
+import fs from "node:fs";
 import path from "node:path";
 
 function requireEnv(name: string): string {
@@ -11,6 +12,18 @@ function requireEnv(name: string): string {
 
 function optionalEnv(name: string, fallback: string): string {
   return process.env[name] ?? fallback;
+}
+
+function loadJudgeExtraRules(filePath: string): string {
+  if (!fs.existsSync(filePath)) {
+    return "";
+  }
+  return fs
+    .readFileSync(filePath, "utf-8")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !line.startsWith("#"))
+    .join("\n");
 }
 
 export interface Settings {
@@ -30,10 +43,12 @@ export interface Settings {
 
   projectRoot: string;
   logsDir: string;
+  judgeExtraRules: string;
 }
 
 export function loadSettings(): Settings {
   const projectRoot = process.cwd();
+  const judgeRulesPath = optionalEnv("JUDGE_RULES_PATH", "config/judge-rules.txt");
   return {
     geminiApiKey: requireEnv("GEMINI_API_KEY"),
     geminiModel: optionalEnv("GEMINI_MODEL", "gemini-2.5-flash"),
@@ -57,5 +72,6 @@ export function loadSettings(): Settings {
 
     projectRoot,
     logsDir: path.join(projectRoot, "logs"),
+    judgeExtraRules: loadJudgeExtraRules(path.join(projectRoot, judgeRulesPath)),
   };
 }
